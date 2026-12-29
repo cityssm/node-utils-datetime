@@ -43,7 +43,17 @@ const testInvalidTimeStrings = [
     '25:00',
     '12:69'
 ];
-const testInvalidTimeNumbers = [-45, 3000, 'abcd', undefined, null, {}];
+const testInvalidTimeNumbers = [
+    -45,
+    60,
+    1269,
+    2299,
+    3000,
+    'abcd',
+    undefined,
+    null,
+    {}
+];
 await describe('dateTimeFns', async () => {
     await describe('#isSameDay', async () => {
         await it('Returns true for same day', () => {
@@ -169,9 +179,11 @@ await describe('dateTimeFns', async () => {
         }
     });
     await describe('#isValidTimeInteger', async () => {
-        await it(`Returns true for ${testTimeNumber}`, () => {
-            assert.ok(dateTimeFunctions.isValidTimeInteger(testTimeNumber));
-        });
+        for (const validTimeNumber of [0, 59, 100, testTimeNumber, 2359]) {
+            await it(`Returns true for ${validTimeNumber}`, () => {
+                assert.ok(dateTimeFunctions.isValidTimeInteger(validTimeNumber));
+            });
+        }
         for (const testInvalidTimeNumber of testInvalidTimeNumbers) {
             // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
             await it(`Returns false for "${testInvalidTimeNumber}"`, () => {
