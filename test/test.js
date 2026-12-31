@@ -12,6 +12,12 @@ const testDateNumber = 19700201;
 const testInvalidDateStrings = [
     '19700101',
     '010101',
+    '2024-00-01',
+    '2024-13-01',
+    '2024-01-00',
+    '2024-04-31',
+    '2025-02-29',
+    '1900-02-29',
     'abcd',
     undefined,
     null,
@@ -22,6 +28,13 @@ const testInvalidDateNumbers = [
     -20230101,
     5,
     20230101.5,
+    20240001,
+    20241301,
+    20240100,
+    20240431,
+    20250229,
+    19000229,
+    100000101,
     '010101',
     'abcd',
     undefined,
@@ -89,6 +102,18 @@ await describe('dateTimeFns', async () => {
             });
         }
     });
+    for (const [date, value] of [
+        ['0000-01-01', 101],
+        ['0000-02-29', 229],
+        ['2000-02-29', 20000229],
+        ['2024-02-29', 20240229],
+        ['9999-12-31', 99991231]
+    ]) {
+        await it(`Accepts both representations of ${date}`, () => {
+            assert.ok(dateTimeFunctions.isValidDateString(date));
+            assert.ok(dateTimeFunctions.isValidDateInteger(value));
+        });
+    }
     await describe('#dateToInteger()', async () => {
         await it(`Converts Date to ${testDateNumber}`, () => {
             const evaluatedNumber = dateTimeFunctions.dateToInteger(testDate);
@@ -114,6 +139,9 @@ await describe('dateTimeFns', async () => {
         });
     });
     await describe('#dateIntegerToString()', async () => {
+        await it('Rejects April 31 instead of returning May 1', () => {
+            assert.strictEqual(dateTimeFunctions.dateIntegerToString(20240431), '');
+        });
         await it(`Converts ${testDateNumber} to "${testDateString}"`, () => {
             const evaluatedString = dateTimeFunctions.dateIntegerToString(testDateNumber);
             assert.ok(dateTimeFunctions.isValidDateString(evaluatedString));
@@ -153,6 +181,9 @@ await describe('dateTimeFns', async () => {
         });
     });
     await describe('#dateStringToInteger()', async () => {
+        await it('Rejects a non-leap February 29 instead of returning March 1', () => {
+            assert.strictEqual(dateTimeFunctions.dateStringToInteger('2025-02-29'), undefined);
+        });
         await it(`Converts "${testDateString}" to ${testDateNumber}`, () => {
             const evaluatedNumber = dateTimeFunctions.dateStringToInteger(testDateString);
             assert.ok(dateTimeFunctions.isValidDateInteger(evaluatedNumber));

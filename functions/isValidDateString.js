@@ -1,4 +1,5 @@
-const dateStringRegex = /^\d{4}-[01]\d-[0-3]\d$/;
+import { isValidDateInteger } from './isValidDateInteger.js';
+const dateStringRegex = /^\d{4}-\d{2}-\d{2}$/v;
 /**
  * Determines if a string is a valid date string.
  * @param possibleDateString - A possible date string
@@ -6,6 +7,6 @@ const dateStringRegex = /^\d{4}-[01]\d-[0-3]\d$/;
  */
 export function isValidDateString(possibleDateString) {
     return (typeof possibleDateString === 'string' &&
-        (possibleDateString ?? '').length === 10 &&
-        dateStringRegex.test(possibleDateString));
+        dateStringRegex.test(possibleDateString) &&
+        isValidDateInteger(Number(possibleDateString.replaceAll('-', ''))));
 }
